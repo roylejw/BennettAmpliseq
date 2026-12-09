@@ -17,17 +17,22 @@ done
 mkdir -p "$HOME"/{downloads,nextflow_configs,scripts,local,scratch,tmp}
 
 # Copy database from project storage
-cp -R /project/bennett/databases "$HOME"/databases
+# (skipped if you already have it, so re-running setup.sh doesn't nest a second copy inside)
+if [[ ! -d "$HOME"/databases ]]; then
+    cp -R /project/bennett/databases "$HOME"/databases
+fi
 
 # Set up config and script files
 cp "$HOME"/downloads/BennettAmpliseq/*.json "$HOME"/nextflow_configs/
 cp "$HOME"/downloads/BennettAmpliseq/nextflow_job.sh "$HOME"/scripts/
 
-# Replace 'NSID' with your NSID
-sed -i "s/NSID/${INPUT_1}/g" "$HOME"/ampliseq/conf/plato.config
-grep runOptions "$HOME"/ampliseq/conf/plato.config    # check it worked
+cp "$HOME"/downloads/BennettAmpliseq/plato_v3.config "$HOME"/plato_v3.config
 
-# Change "-work-dir /project/bennett/work" to "-work-dir/project/bennett/<INPUT_2>/work"
-sed -i "s|/project/bennett/work|/project/bennett/${INPUT_2}/work|g" "$HOME"/scripts/nextflow_job.sh
-grep -- "-work-dir" "$HOME"/scripts/nextflow_job.sh    # check it worked
+# Replace 'NSID' with your NSID in the cluster config
+sed -i "s/NSID/${INPUT_1}/g" "$HOME"/plato_v3.config
+grep runOptions "$HOME"/plato_v3.config    # check it worked
+
+# Replace 'FOLDER' with your project folder (run folder and -work-dir) in the job script
+sed -i "s|/project/bennett/FOLDER|/project/bennett/${INPUT_2}|g" "$HOME"/scripts/nextflow_job.sh
+grep -E -- "^cd |-work-dir" "$HOME"/scripts/nextflow_job.sh    # check it worked
 echo "Setup complete!"

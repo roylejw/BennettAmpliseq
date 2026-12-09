@@ -2,7 +2,7 @@
 
 Bennett Lab amplicon analysis on the Plato HPC cluster.
 
-The pipeline is [nf-core/ampliseq v2.17.0](https://nf-co.re/ampliseq/2.17.0/), versioned for the Genome Canada GG4GHG project.
+The pipeline is [nf-core/ampliseq v3.0.0](https://nf-co.re/ampliseq/3.0.0/), versioned for the Genome Canada GG4GHG project.
 
 ---
 
@@ -43,13 +43,16 @@ mkdir -p $HOME/downloads
 git clone https://github.com/roylejw/BennettAmpliseq.git $HOME/downloads/BennettAmpliseq
 ```
 
-### 2. Unzip the pipeline into `$HOME/ampliseq` (Removing an old install first if previously installed)
+### 2. Unzip the pipeline into `$HOME/nf-core-ampliseq_3.0.0` (removing an old install first if previously installed)
 
 ```bash
-rm -rf $HOME/ampliseq
+rm -rf $HOME/ampliseq $HOME/nf-core-ampliseq_3.0.0
 unzip -q $HOME/downloads/BennettAmpliseq/ampliseq.zip -x '__MACOSX/*' -d $HOME
-ls $HOME/ampliseq    # should list main.nf, nextflow.config, conf/, ...
+ls $HOME/nf-core-ampliseq_3.0.0    # should list main.nf, nextflow.config, conf/, ...
 ```
+
+> [!NOTE]
+> If you used the old v2.17 setup, pull the latest version of this repository (`git -C $HOME/downloads/BennettAmpliseq pull`) and re-run `setup.sh`. The config templates, job script and samplesheet format all changed in v3.0.0.
 
 ### 3. Run the setup script
 
@@ -59,7 +62,7 @@ bash $HOME/downloads/BennettAmpliseq/setup.sh
 
 The script will ask for two things:
 
-- **Your NSID** (e.g. `abc123`), which goes into the Singularity bind mounts in `plato.config`
+- **Your NSID** (e.g. `abc123`), which goes into the Singularity bind mounts in `plato_v3.config`
 - **Your project folder name**, (located in `/project/bennett/<your_folder>`)
 
 It then does the rest for you:
@@ -68,7 +71,8 @@ It then does the rest for you:
 - copies the reference databases to `$HOME/databases`
 - copies the config templates to `$HOME/nextflow_configs`
 - copies the job script to `$HOME/scripts`
-- puts your NSID and folder into the config and the job script
+- copies the cluster config `plato_v3.config` to `$HOME`
+- puts your NSID into `plato_v3.config`, and your folder into the job script (the folder it runs from and the `-work-dir`)
 
 At the end it prints the updated lines from both files so you can check them. Each line should show your NSID or your folder.
 
@@ -86,7 +90,7 @@ At the end it prints the updated lines from both files so you can check them. Ea
    It is a tab-separated file with this header (see [`example_samplesheet.tsv`](example_samplesheet.tsv)):
 
    ```tsv
-   sampleID	forwardReads	reverseReads
+   sample	fastq_1	fastq_2
    sample_A	/project/bennett/<you>/sequences/<run>/<sample>_R1.fastq.gz	/project/bennett/<you>/sequences/<run>/<sample>_R2.fastq.gz
    ```
 
@@ -96,6 +100,9 @@ At the end it prints the updated lines from both files so you can check them. Ea
    - Only letters (`a–z`, `A–Z`), numbers (`0–9`) and underscores (`_`). No hyphens, spaces or other special characters.
 
    Read paths must be **absolute** (full) paths.
+
+   > [!IMPORTANT]
+   > v3.0.0 no longer accepts the old `sampleID / forwardReads / reverseReads` header. Old samplesheets need the header changed to `sample / fastq_1 / fastq_2`.
 
 4. **Download the config file for your primer** (see [Primer information](#primer-information)) and open it in Notepad or a similar text editor.
 
@@ -143,6 +150,8 @@ At the end it prints the updated lines from both files so you can check them. Ea
     ```bash
     sbatch $HOME/scripts/nextflow_job.sh
     ```
+
+    The job script runs with `-resume`, so if a run fails you can fix the problem and submit again: finished steps are reused from the work directory.
 
 ---
 

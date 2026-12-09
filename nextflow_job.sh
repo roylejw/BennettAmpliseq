@@ -11,29 +11,24 @@ primer=""
 
 echo "Chosen primer is: "$primer""
 
-cd $TMPDIR
-
 
 # Nextflow setup
-module purge 
-module load python/3.11
-module load rust         # New nf-core installations will error out if rust hasn't been loaded
-module load postgresql   # Python modules which list psycopg2 as a dependency may crash without postgresql here.
-python -m venv nf-core-env
-source nf-core-env/bin/activate
-python -m pip install nf_core==2.13
-module load StdEnv/2023 nextflow/25.10.2 apptainer
+module purge
+module load StdEnv/2023 nextflow/26.04.4 apptainer
 export NXF_SINGULARITY_CACHEDIR=/project/bennett/NXF_SINGULARITY_CACHEDIR
+
+cd /project/bennett/FOLDER
 
 
 #Run nextflow
 
 nextflow run \
-	"$HOME"/ampliseq/main.nf \
+	"$HOME"/nf-core-ampliseq_3.0.0/main.nf \
 	-profile singularity \
-	-c "$HOME"/ampliseq/conf/plato.config \
+	-c "$HOME"/plato_v3.config \
 	-params-file "$HOME"/nextflow_configs/nextflow_"$primer".json \
-	-work-dir /project/bennett/work \
+	-work-dir /project/bennett/FOLDER/work \
+	-resume \
 	--skip_tse \
 	--skip_phyloseq \
 	--skip_fastqc \
